@@ -31,7 +31,21 @@ const COPIES_PER_HALF = Math.max(2, Math.ceil(6 / sampleProjects.length))
 const loopItems = Array.from({ length: COPIES_PER_HALF * 2 }, () => sampleProjects).flat()
 const SECONDS_PER_CARD = 3.5
 
-function ProjectCard({ project, uploadedImg, isAdmin, onChange }) {
+// The domain shown on a card's link, or '' when the link isn't a full http(s) URL,
+// so a mistyped link shows "Private project" instead of crashing the page.
+function linkHost(link) {
+  try {
+    const url = new URL(link)
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.hostname : ''
+  } catch {
+    return ''
+  }
+}
+
+// Clones are the strip's repeated copies: still clickable with a mouse, but skipped by
+// keyboard Tab and screen readers so each project is only announced once.
+function ProjectCard({ project, clone, uploadedImg, isAdmin, onChange }) {
+  const tabIndex = clone ? -1 : undefined
   const [busy, setBusy] = useState('') // '' or a status label
   const [error, setError] = useState('')
   const fileRef = useRef(null)
@@ -86,8 +100,9 @@ function ProjectCard({ project, uploadedImg, isAdmin, onChange }) {
           <>
             <input ref={fileRef} type="file" accept={IMAGE_TYPES.join(',')} onChange={handleFile} className="hidden" />
             {!busy && (
-              <div className="absolute right-2 top-2 flex gap-1.5">
+              <div className="absolute right-2 top-2 z-10 flex gap-1.5">
                 <button
+                  tabIndex={tabIndex}
                   type="button"
                   onClick={() => fileRef.current && fileRef.current.click()}
                   className="rounded-full bg-emerald-400 px-3 py-1.5 text-xs font-semibold text-slate-950 shadow-lg transition hover:bg-emerald-300"
@@ -96,6 +111,7 @@ function ProjectCard({ project, uploadedImg, isAdmin, onChange }) {
                 </button>
                 {uploadedImg && (
                   <button
+                    tabIndex={tabIndex}
                     type="button"
                     onClick={useDefault}
                     className="rounded-full border border-white/20 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-slate-950/80"
@@ -106,7 +122,7 @@ function ProjectCard({ project, uploadedImg, isAdmin, onChange }) {
               </div>
             )}
             {busy && (
-              <div className="absolute inset-0 flex items-center justify-center gap-2 bg-slate-950/60 text-sm font-medium text-white backdrop-blur-sm" role="status">
+              <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-slate-950/60 text-sm font-medium text-white backdrop-blur-sm" role="status">
                 <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-emerald-400" />
                 {busy}
               </div>
@@ -115,16 +131,17 @@ function ProjectCard({ project, uploadedImg, isAdmin, onChange }) {
         )}
       </div>
       {isAdmin && error && (
-        <p className="mb-3 flex items-start gap-2 rounded-lg bg-rose-500/90 px-3 py-2 text-xs text-white" role="alert">
+        <p className="relative z-10 mb-3 flex items-start gap-2 rounded-lg bg-rose-500/90 px-3 py-2 text-xs text-white" role="alert">
           <span className="flex-1">{error}</span>
-          <button type="button" onClick={() => setError('')} aria-label="Dismiss error" className="font-bold leading-none">×</button>
+          <button type="button" tabIndex={tabIndex} onClick={() => setError('')} aria-label="Dismiss error" className="font-bold leading-none">×</button>
         </p>
       )}
       <div className="theme-soft mb-3 text-sm">{project.stack}</div>
       <p className="theme-muted text-sm mb-4">{project.desc}</p>
-      {project.link && project.link !== '#' ? (
-        <a href={project.link} target="_blank" rel="noopener noreferrer" className="mt-auto text-emerald-400 text-sm font-medium">
-          {new URL(project.link).hostname} →
+      {linkHost(project.link) ? (
+        // The ::after layer stretches the link over the whole card, so clicking anywhere on it opens the project.
+        <a href={project.link} target="_blank" rel="noopener noreferrer" tabIndex={tabIndex} className="mt-auto text-emerald-400 text-sm font-medium hover:underline after:absolute after:inset-0 after:rounded-[inherit] after:content-['']">
+          {linkHost(project.link)} →
         </a>
       ) : (
         <span className="theme-soft mt-auto text-sm">Private project</span>
@@ -173,9 +190,8 @@ export default function Projects() {
                   className="marquee-item"
                   data-clone={clone || undefined}
                   aria-hidden={clone || undefined}
-                  inert={clone ? '' : undefined}
                 >
-                  <ProjectCard project={p} uploadedImg={uploaded[p.id]} isAdmin={isAdmin} onChange={handleChange} />
+                  <ProjectCard project={p} clone={clone} uploadedImg={uploaded[p.id]} isAdmin={isAdmin} onChange={handleChange} />
                 </div>
               )
             })}
