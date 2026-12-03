@@ -4,10 +4,137 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Portfolio</title>
+    <script>
+      // Apply the saved theme before first paint, so the loader and page don't flash the wrong colours.
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark'
+      }
+    </script>
+    <style>
+      #loader {
+        --loader-bg: #0a0a0a;
+        --loader-track: rgba(255, 255, 255, 0.1);
+        --loader-text: #9ca3af;
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        background: var(--loader-bg);
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        transition: opacity 500ms ease, visibility 500ms ease;
+      }
+      :root[data-theme='light'] #loader {
+        --loader-bg: #f4f8fb;
+        --loader-track: rgba(15, 23, 42, 0.08);
+        --loader-text: #64748b;
+      }
+      #loader.loader--done {
+        opacity: 0;
+        visibility: hidden;
+      }
+      .loader-mark {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        display: grid;
+        place-items: center;
+      }
+      .loader-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 3px solid var(--loader-track);
+        border-top-color: #7c3aed;
+        border-right-color: #ec4899;
+        animation: loader-spin 900ms linear infinite;
+      }
+      .loader-initials {
+        font-size: 1.75rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        background: linear-gradient(90deg, #7c3aed, #ec4899);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: loader-pulse 1.4s ease-in-out infinite;
+      }
+      .loader-name {
+        color: var(--loader-text);
+        font-size: 0.875rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .loader-bar {
+        width: 160px;
+        height: 3px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--loader-track);
+      }
+      .loader-bar::after {
+        content: '';
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #06b6d4, #3b82f6);
+        animation: loader-slide 1.2s ease-in-out infinite;
+      }
+      @keyframes loader-spin { to { transform: rotate(360deg); } }
+      @keyframes loader-pulse { 50% { opacity: 0.55; } }
+      @keyframes loader-slide {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(250%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .loader-ring, .loader-initials, .loader-bar::after { animation: none; }
+        .loader-bar::after { width: 100%; }
+      }
+    </style>
+    <noscript><style>#loader { display: none; }</style></noscript>
   </head>
   <body>
-    <div id="root">Loading…</div>
+    <div id="loader" role="status" aria-live="polite">
+      <div class="loader-mark">
+        <div class="loader-ring"></div>
+        <span class="loader-initials">OO</span>
+      </div>
+      <div class="loader-name">Oreoluwa Ogunneye</div>
+      <div class="loader-bar"></div>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Loading portfolio…</span>
+    </div>
+    <div id="root"></div>
     <noscript style="color: #fff; text-align:center; padding:2rem;">JavaScript is required to run this site. Enable JavaScript and reload.</noscript>
+    <script>
+      // Hide the loader once the page and its images have loaded, but keep it up long enough to be
+      // seen (MIN_MS) and never longer than MAX_MS, so a slow image can't hold the page hostage.
+      ;(function () {
+        var MIN_MS = 1200
+        var MAX_MS = 5000
+        var loader = document.getElementById('loader')
+        var start = Date.now()
+        var hidden = false
+        function hide() {
+          if (hidden) return
+          hidden = true
+          loader.classList.add('loader--done')
+          loader.setAttribute('aria-hidden', 'true')
+          setTimeout(function () { loader.remove() }, 600)
+        }
+        function whenReady() {
+          setTimeout(hide, Math.max(0, MIN_MS - (Date.now() - start)))
+        }
+        if (document.readyState === 'complete') whenReady()
+        else window.addEventListener('load', whenReady)
+        setTimeout(hide, MAX_MS)
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -49,6 +49,7 @@ export default function Header() {
           <a href="/articles" className="theme-nav-link">Articles</a>
           <a href="/medium" className="theme-nav-link">Medium</a>
           <a href="/CV.pdf" className="theme-nav-link">CV</a>
+          <a href="/#experience" className="theme-nav-link">Experience</a>
           <a href="/#projects" className="theme-nav-link">Projects</a>
           <a href="/#contact" className="theme-nav-link">Contact</a>
           <a href="/CV.pdf" target="_blank" rel="noreferrer" className="theme-nav-link">Resume</a>

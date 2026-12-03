@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Reveal from './Reveal'
+import { trackSpotlight } from '../lib/spotlight'
 import { API_URL, IMAGE_TYPES, adminFetch, imageProblem, useAdmin } from '../lib/admin'
 
 // `id` names the project's picture on the backend; keep it stable once pictures are uploaded.
@@ -19,10 +20,16 @@ const sampleProjects = [
     title: 'SwiftDrop Logistics',
     desc: 'Built the full stack, frontend and backend, for a delivery platform where customers book pickups and track packages door to door, dispatchers assign riders, and riders update delivery status from their own dashboard.',
     stack: 'Full-stack • React • Node.js • TypeScript • REST API • AWS',
-    link: 'http://swiftdrop-alb-1710904503.eu-west-1.elb.amazonaws.com/login',
+    link: 'https://swiftdrop.orizee.online',
     img: '/swiftdrop.png'
   }
 ]
+
+// The strip scrolls by exactly half its width, so it holds two identical halves; each half repeats
+// the projects enough times to be wider than a large screen, or a gap shows before the loop restarts.
+const COPIES_PER_HALF = Math.max(2, Math.ceil(6 / sampleProjects.length))
+const loopItems = Array.from({ length: COPIES_PER_HALF * 2 }, () => sampleProjects).flat()
+const SECONDS_PER_CARD = 3.5
 
 function ProjectCard({ project, uploadedImg, isAdmin, onChange }) {
   const [busy, setBusy] = useState('') // '' or a status label
@@ -66,7 +73,7 @@ function ProjectCard({ project, uploadedImg, isAdmin, onChange }) {
   }
 
   return (
-    <article className="card card-top-accent hover:scale-[1.03] transform transition-all duration-300">
+    <article onMouseMove={trackSpotlight} className="card card-top-accent spotlight h-full flex flex-col hover:scale-[1.03] transform transition-all duration-300">
       <div className="h-40 rounded-lg mb-4 overflow-hidden relative">
         {img ? (
           <img src={img} alt={project.title} className="w-full h-full object-cover" />
@@ -115,7 +122,13 @@ function ProjectCard({ project, uploadedImg, isAdmin, onChange }) {
       )}
       <div className="theme-soft mb-3 text-sm">{project.stack}</div>
       <p className="theme-muted text-sm mb-4">{project.desc}</p>
-      <a href={project.link} className="text-emerald-400 text-sm font-medium">View project →</a>
+      {project.link && project.link !== '#' ? (
+        <a href={project.link} target="_blank" rel="noopener noreferrer" className="mt-auto text-emerald-400 text-sm font-medium">
+          {new URL(project.link).hostname} →
+        </a>
+      ) : (
+        <span className="theme-soft mt-auto text-sm">Private project</span>
+      )}
     </article>
   )
 }
@@ -149,13 +162,26 @@ export default function Projects() {
       <Reveal>
         <h2 className="theme-heading text-3xl font-bold mb-6">Projects</h2>
       </Reveal>
-      <div className="grid md:grid-cols-3 gap-6">
-        {sampleProjects.map((p, i) => (
-          <Reveal key={p.id} delay={i * 80} className="">
-            <ProjectCard project={p} uploadedImg={uploaded[p.id]} isAdmin={isAdmin} onChange={handleChange} />
-          </Reveal>
-        ))}
-      </div>
+      <Reveal>
+        <div className="marquee">
+          <div className="marquee-track" style={{ animationDuration: `${loopItems.length * SECONDS_PER_CARD}s` }}>
+            {loopItems.map((p, i) => {
+              const clone = i >= sampleProjects.length
+              return (
+                <div
+                  key={`${p.id}-${i}`}
+                  className="marquee-item"
+                  data-clone={clone || undefined}
+                  aria-hidden={clone || undefined}
+                  inert={clone ? '' : undefined}
+                >
+                  <ProjectCard project={p} uploadedImg={uploaded[p.id]} isAdmin={isAdmin} onChange={handleChange} />
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </Reveal>
     </section>
   )
 }

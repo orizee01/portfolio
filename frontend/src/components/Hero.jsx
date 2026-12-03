@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import Reveal from './Reveal'
+import CountUp from './CountUp'
 import { SITE } from '../config'
 import { API_URL, IMAGE_TYPES, adminFetch, imageProblem, useAdmin } from '../lib/admin'
 
@@ -117,6 +118,12 @@ export default function Hero() {
 
         <div>
           <Reveal>
+            <a href="#contact" className="available-badge theme-panel mb-6">
+              <span className="available-dot" aria-hidden="true" />
+              Available for freelance &amp; full-time work
+            </a>
+          </Reveal>
+          <Reveal>
             <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold mb-4 leading-tight">
               <span className="accent-text">Oreoluwa Ogunneye</span>
               <span className="theme-heading block text-4xl md:text-5xl lg:text-6xl mt-3">
@@ -136,7 +143,7 @@ export default function Hero() {
 
           <Reveal delay={120} className="mb-8 grid gap-3 sm:grid-cols-3 max-w-3xl">
             <div className="theme-panel rounded-2xl px-4 py-3">
-              <p className="theme-heading text-2xl font-semibold">50%+</p>
+              <p className="theme-heading text-2xl font-semibold"><CountUp to={50} suffix="%+" /></p>
               <p className="text-sm" style={{ color: 'var(--hero-stat)' }}>Response Time Reduction</p>
             </div>
             <div className="theme-panel rounded-2xl px-4 py-3">
@@ -144,7 +151,7 @@ export default function Hero() {
               <p className="text-sm" style={{ color: 'var(--hero-stat)' }}>Users Served</p>
             </div>
             <div className="theme-panel rounded-2xl px-4 py-3">
-              <p className="theme-heading text-2xl font-semibold">5 Years</p>
+              <p className="theme-heading text-2xl font-semibold"><CountUp to={5} suffix=" Years" duration={1200} /></p>
               <p className="text-sm" style={{ color: 'var(--hero-stat)' }}>Experience</p>
             </div>
           </Reveal>
