@@ -4,7 +4,8 @@ import CountUp from './CountUp'
 import { SITE } from '../config'
 import { API_URL, IMAGE_TYPES, adminFetch, imageProblem, useAdmin } from '../lib/admin'
 
-const PUBLIC_PROFILE_IMAGE = null
+// Bundled with the site so the photo shows even when the backend is unreachable.
+const PUBLIC_PROFILE_IMAGE = '/profile.jpg'
 
 export default function Hero() {
   const [imageSrc, setImageSrc] = useState(PUBLIC_PROFILE_IMAGE)
@@ -198,7 +199,7 @@ export default function Hero() {
                     src={imageSrc}
                     alt="Oreoluwa Ogunneye"
                     className="object-cover w-full h-full"
-                    onError={() => setImageSrc(null)}
+                    onError={() => setImageSrc(src => (src === PUBLIC_PROFILE_IMAGE ? null : PUBLIC_PROFILE_IMAGE))}
                   />
                 ) : isAdmin ? (
                   // Admin, no photo yet: the whole frame is the upload target.

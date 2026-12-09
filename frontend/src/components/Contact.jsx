@@ -42,7 +42,8 @@ export default function Contact() {
     }
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/contact`, {
+      // Same-origin: served by the Vercel Function in api/contact.mjs (proxied to the backend in local dev).
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
